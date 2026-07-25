@@ -1,0 +1,601 @@
+/*
+  Thesis: an operational triage console for an ops team scanning 150-200 emails/day —
+  dense explicit grid, restrained graphite palette, color reserved for priority/status
+  semantics only, monospace for technical values (dates, counts). No decorative accent.
+*/
+:root {
+  --canvas: #f2f2f1;
+  --surface: #ffffff;
+  --surface-sunken: #fafafa;
+
+  --ink: #14161a;
+  --ink-muted: #5b5f68;
+  --ink-subtle: #868a92;
+  --ink-disabled: #c1c3c8;
+
+  --border: #e2e3e6;
+  --border-strong: #cfd1d6;
+
+  --focus-ring: #2563eb;
+
+  --action-bg: #14161a;
+  --action-bg-hover: #2c2f36;
+  --action-bg-active: #000000;
+
+  /* semantic status — the only color allowed to carry meaning.
+     hues are spread far apart (red ~0deg, gold ~45deg, green ~150deg) and paired
+     with distinct backgrounds so urgent/normal stay legible at a glance, not just
+     as a shade difference in small bold text. */
+  --critical: #b91c1c;
+  --critical-bg: #fbe2e1;
+  --warning: #92620a;
+  --warning-bg: #fdefc4;
+  --good: #15803d;
+  --good-bg: #e2f3e8;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  --font-sans: Inter, -apple-system, "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  font-family: var(--font-sans);
+  margin: 0;
+  padding: 2rem;
+  background: var(--canvas);
+  color: var(--ink-muted);
+}
+
+.page {
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+/* ---------- header ---------- */
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.heading-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin: 0;
+}
+
+.heading-sub {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-subtle);
+}
+
+/* status strip: flat bordered readout, not a colorful pill row */
+.status-strip {
+  display: flex;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.status-item {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  border-right: 1px solid var(--border);
+}
+
+.status-item:last-child {
+  border-right: none;
+}
+
+.status-item dt {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-subtle);
+}
+
+.status-item dd {
+  grid-column: 2;
+  grid-row: 2;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.swatch {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.swatch-urgent {
+  background: var(--critical);
+}
+
+.swatch-normal {
+  background: var(--warning);
+}
+
+.swatch-low {
+  background: var(--good);
+}
+
+/* ---------- toolbar ---------- */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.85rem;
+}
+
+.filter-label {
+  font-size: 0.75rem;
+  color: var(--ink-subtle);
+  margin-left: auto;
+}
+
+#auth-status {
+  font-size: 0.8rem;
+  color: var(--ink-subtle);
+}
+
+#status {
+  color: var(--ink-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  min-height: 1.2rem;
+  margin: 0 0 0.85rem;
+}
+
+/* ---------- controls ---------- */
+
+select {
+  font-family: inherit;
+  font-size: 0.85rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+select:focus-visible,
+.button:focus-visible,
+.subject-title:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  height: 36px;
+  padding: 0 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button-primary {
+  background: var(--action-bg);
+  color: var(--surface);
+}
+
+.button-primary:hover {
+  background: var(--action-bg-hover);
+}
+
+.button-primary:active {
+  background: var(--action-bg-active);
+}
+
+.button-primary:disabled {
+  background: var(--ink-disabled);
+  cursor: not-allowed;
+}
+
+.button-quiet {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+.button-quiet:hover {
+  border-color: var(--ink-subtle);
+}
+
+.button-plain {
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-subtle);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0 0.25rem;
+  height: 36px;
+}
+
+.button-plain:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+/* ---------- bulk action bar ---------- */
+
+.bulk-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+.bulk-bar[hidden] {
+  display: none;
+}
+
+#bulk-count {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-right: 0.25rem;
+}
+
+/* ---------- table: full explicit grid ---------- */
+
+.table-wrap {
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+th:last-child,
+td:last-child {
+  border-right: none;
+}
+
+th {
+  padding: 0.5rem 0.85rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-subtle);
+  background: var(--surface-sunken);
+  white-space: nowrap;
+}
+
+.col-select,
+.col-actions {
+  width: 1%;
+}
+
+.col-select {
+  text-align: center;
+  padding-left: 0.75rem;
+  padding-right: 0.5rem;
+}
+
+td.col-select {
+  text-align: center;
+}
+
+input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--action-bg);
+  cursor: pointer;
+}
+
+td {
+  padding: 0.55rem 0.85rem;
+  font-size: 0.82rem;
+  vertical-align: middle;
+  color: var(--ink-muted);
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+tbody tr {
+  cursor: pointer;
+  border-left: 3px solid transparent;
+}
+
+tbody tr:hover {
+  background: var(--surface-sunken);
+}
+
+/* severity carried on the row itself, not a decorative chip */
+tbody tr[data-priority="urgent"] {
+  border-left-color: var(--critical);
+}
+
+tbody tr[data-priority="normal"] {
+  border-left-color: var(--warning);
+}
+
+tbody tr[data-priority="low"] {
+  border-left-color: var(--good);
+}
+
+tbody tr.is-empty,
+tbody tr.is-loading {
+  cursor: default;
+}
+
+tbody tr.is-empty:hover,
+tbody tr.is-loading:hover {
+  background: transparent;
+}
+
+.state-cell {
+  padding: 1.5rem 0.85rem;
+  text-align: center;
+  color: var(--ink-subtle);
+  font-size: 0.82rem;
+}
+
+/* priority: colored chip, same family as the status tag — a text-only label read
+   too close to the same shade at small bold sizes (urgent red vs. normal amber),
+   so a background fill carries the distinction instead of hue alone. The row
+   stripe reinforces it without being the only cue. */
+.priority-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.priority-urgent {
+  background: var(--critical-bg);
+  color: var(--critical);
+}
+
+.priority-normal {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.priority-low {
+  background: var(--good-bg);
+  color: var(--good);
+}
+
+/* category: quiet label, not a pill — it's metadata, not a state */
+.category-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ink-subtle);
+}
+
+.subject-title {
+  display: block;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.subject-title:hover {
+  text-decoration: underline;
+}
+
+.subject-title:focus-visible {
+  border-radius: 2px;
+}
+
+.subject-sender {
+  font-size: 0.78rem;
+  color: var(--ink-subtle);
+  margin-top: 0.15rem;
+}
+
+.subject-snippet {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
+  font-size: 0.78rem;
+  color: var(--ink-subtle);
+  margin-top: 0.2rem;
+  max-width: 60ch;
+}
+
+.date-value {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--ink-subtle);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* status (replied/pending): the one remaining tag — a workflow state, distinct axis from severity */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tag-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+}
+
+.tag-replied {
+  background: var(--good-bg);
+  color: var(--good);
+}
+
+.tag-replied .tag-dot {
+  background: var(--good);
+}
+
+.tag-pending {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.tag-pending .tag-dot {
+  background: var(--warning);
+}
+
+.tag-dismissed {
+  background: var(--surface-sunken);
+  color: var(--ink-subtle);
+  border: 1px solid var(--border);
+}
+
+.tag-dismissed .tag-dot {
+  background: var(--ink-subtle);
+}
+
+/* ---------- row actions ---------- */
+
+.row-actions {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  border-color: var(--ink-subtle);
+  color: var(--ink);
+}
+
+.icon-button-replied:hover {
+  border-color: var(--good);
+  color: var(--good);
+  background: var(--good-bg);
+}
+
+.icon-button-dismiss:hover {
+  border-color: var(--ink-subtle);
+  color: var(--ink);
+  background: var(--surface-sunken);
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 640px) {
+  body {
+    padding: 1rem;
+  }
+
+  header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .status-strip {
+    width: 100%;
+  }
+
+  .status-item {
+    flex: 1;
+  }
+
+  .toolbar {
+    justify-content: space-between;
+  }
+
+  .filter-label {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button,
+  .subject-title,
+  tbody tr {
+    transition: background-color 120ms ease, border-color 120ms ease;
+  }
+}
