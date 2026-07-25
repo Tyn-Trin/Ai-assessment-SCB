@@ -4,8 +4,10 @@
 
 ทำงานโดยดึงอีเมล unread ใหม่จาก Gmail API แล้วส่ง subject + snippet + sender ให้ Claude อ่านแล้วตัดสินใจ 2 อย่าง: **category** (fixed list: Customer / Internal / Vendor / Meeting / Spam) และ **priority** (Urgent / Normal / Low) พร้อมเหตุผลสั้นๆ จากนั้นนำผลลัพธ์ไปติด label จริงบน Gmail (nested label เช่น `AI/Priority/Urgent`) และบันทึกลง SQLite ให้ dashboard แยกต่างหากอ่านมาแสดงผล
 
-จัดลำดับการทำงานทั้งหมด (fetch → classify → label → reply-check) ด้วย **LangGraph** โดยแยกเป็น 4 node ที่ทำงานต่อกันเป็นลำดับ (sequential, ไม่มี branching จริง) — ใช้ LangGraph แม้ flow จะเป็นเส้นตรง เพราะโค้ดที่แยกเป็น node ชัดเจนอ่านง่ายกว่าฟังก์ชันเรียกต่อกันเฉยๆ 
 ## Screenshot
+
+<img width="1920" height="919" alt="image" src="https://github.com/user-attachments/assets/4ab44028-7cc1-40fc-8e9f-e0b8a2af7733" />
+
 
 
 ## Flow การทำงาน
